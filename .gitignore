@@ -1,0 +1,15 @@
+node_modules/
+.next/
+.env*
+!.env.example
+data/
+qa-output/
+*.tsbuildinfo
+*.pdf
+*.jpeg
+*.mp4
+/*.png
+PROJECT_BRIEF.md
+work/
+*.zip
+next-env.d.ts

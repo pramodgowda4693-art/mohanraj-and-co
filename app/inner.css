@@ -1,0 +1,469 @@
+body .quiz,
+.inset,
+.success,
+.admin form.tint {
+  padding: clamp(20px, 3vw, 48px);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.quiz:focus {
+  outline: none;
+}
+.quiz h3 {
+  margin-bottom: 22px;
+}
+.quiz small {
+  display: block;
+  margin-bottom: 12px;
+}
+.choices button,
+.record {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  padding: 14px 0;
+  gap: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 16px;
+  font-weight: 650;
+}
+.choices button svg {
+  color: var(--gold);
+  width: 20px;
+}
+.choices button:hover,
+.choices button[aria-pressed="true"],
+.record:hover {
+  color: var(--gold);
+  background: var(--ivory);
+}
+.quiz .tools {
+  gap: 14px;
+  margin-top: 16px;
+}
+.quiz .tools > * {
+  font-size: 14px;
+}
+.result .actions {
+  margin-top: 14px;
+}
+form {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+form label,
+.edit label,
+.filters label {
+  display: grid;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 14px;
+}
+input:not([type="checkbox"]),
+select,
+textarea {
+  box-sizing: border-box;
+  background: white;
+  border: 1px solid #a7b0bb;
+  color: var(--ink);
+  border-radius: 4px;
+  font:
+    500 16px/1.5 Manrope,
+    Arial,
+    sans-serif;
+  padding: 11px 12px;
+  width: 100%;
+  max-width: 100%;
+  min-height: 48px;
+}
+textarea {
+  resize: vertical;
+}
+form .two {
+  gap: 16px;
+}
+form .consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-weight: 550;
+  min-height: 44px;
+  cursor: pointer;
+}
+.consent input {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--ink);
+}
+form [aria-invalid="true"] {
+  border-color: #b43625;
+}
+form [role="alert"] {
+  color: #a42614;
+  font-size: 14px;
+}
+form a {
+  font-size: 14px;
+  text-decoration: underline;
+  min-height: 44px;
+}
+form small {
+  margin-top: -8px;
+}
+form .btn {
+  justify-self: start;
+}
+.consult .success {
+  background: white;
+}
+.success img {
+  margin-bottom: 20px;
+}
+.wrap.crumbs {
+  padding-top: 18px;
+  font-size: 13px;
+  color: var(--slate);
+}
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.crumbs span + span {
+  margin-left: 6px;
+}
+.pageIntro {
+  padding: clamp(36px, 5vw, 80px) 0 clamp(60px, 6vw, 96px);
+}
+.pageIntro .photo {
+  aspect-ratio: 1.27;
+}
+.pageIntro .actions {
+  margin-top: 28px;
+}
+.pageIntro h1 {
+  font-size: clamp(40px, 5.1vw, 78px);
+}
+.bodyGrid aside {
+  padding-left: 20px;
+  border-left: 1px solid var(--gold-400);
+}
+.bodyGrid aside a,
+.related a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.bodyGrid aside a:hover,
+.crumbs a:hover,
+.story a:hover,
+footer a:hover {
+  color: var(--gold);
+}
+.prose h2,
+.story:not(.lead) h2 {
+  font-size: clamp(32px, 3.1vw, 46px);
+  margin-block: 38px 12px;
+}
+.prose p {
+  line-height: 1.82;
+}
+.prose section:first-child h2 {
+  margin-top: 0;
+}
+.prose h3 {
+  margin: 32px 0 14px;
+}
+.prose .inset h3 {
+  margin: 0;
+}
+.inset {
+  margin: 32px 0;
+}
+.legal.wrap {
+  max-width: 760px;
+}
+.note {
+  font-size: 14px;
+}
+.related h3 {
+  margin-bottom: 22px;
+}
+.related a {
+  border-top: 1px solid #ffffff38;
+  justify-content: space-between;
+  padding-block: 12px;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: clamp(13px, 1.1vw, 16px);
+  table-layout: fixed;
+}
+td,
+th {
+  padding: 12px 6px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border: 1px solid var(--border);
+}
+th {
+  background: var(--ivory);
+}
+.value {
+  padding: 28px 0;
+  border-bottom: 1px solid var(--border);
+}
+.value p {
+  font-size: 16px;
+}
+.value .photo {
+  aspect-ratio: 2;
+}
+.search {
+  margin-block: 30px;
+}
+.story {
+  padding: 32px 0;
+  border-top: 1px solid var(--border);
+}
+.story:not(.lead) h2 {
+  margin-top: 10px;
+}
+.story p {
+  margin: 12px 0;
+}
+.story small {
+  display: block;
+  margin-bottom: 12px;
+}
+.reading {
+  position: fixed;
+  top: var(--head);
+  left: 0;
+  height: 3px;
+  background: var(--gold-600);
+  z-index: 21;
+}
+.foot {
+  display: grid;
+  gap: 32px;
+  padding: 52px 0 30px;
+}
+.foot img {
+  background: white;
+  padding: 14px;
+  height: auto;
+}
+.foot a,
+.fine a {
+  min-height: 44px;
+  font-size: 15px;
+  display: flex;
+  align-items: center;
+}
+.foot strong {
+  display: block;
+  color: var(--gold);
+}
+.foot p {
+  font-size: 15px;
+  max-width: 30ch;
+  margin: 12px 0;
+}
+.fine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  border-top: 1px solid #ffffff36;
+  padding: 24px 0 54px;
+  font-size: 14px;
+}
+.fine a {
+  font-size: 14px;
+}
+.admin {
+  padding-block: 24px 80px;
+}
+.admin .actions button {
+  text-transform: capitalize;
+}
+.admin .notice {
+  position: sticky;
+  top: 0;
+  background: white;
+  z-index: 1;
+  color: var(--gold);
+  font-weight: 700;
+  padding: 12px 0;
+  min-height: 48px;
+}
+.login {
+  max-width: 480px;
+  margin: 10vh auto 0;
+}
+.stats,
+.filters {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+  align-items: end;
+}
+.stats > div {
+  flex: auto;
+  padding: 16px;
+  background: var(--ivory);
+}
+.filters label {
+  flex: 1 1 150px;
+}
+.admin .edit {
+  max-width: 850px;
+}
+.admin .edit form {
+  gap: 20px;
+}
+.admin .record {
+  flex-direction: column;
+  align-items: start;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.admin .inbox {
+  align-items: start;
+  margin: 40px 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 761px) {
+  body .bodyGrid {
+    grid-template-columns: 28% minmax(0, 740px);
+    gap: 9%;
+    align-items: start;
+  }
+  .bodyGrid aside {
+    position: sticky;
+    top: calc(var(--head) + 24px);
+    max-height: calc(100dvh - var(--head) - 46px);
+    overflow: auto;
+  }
+  .value {
+    display: grid;
+    grid-template-columns: 4% 25% 39% 20%;
+    gap: 4%;
+    align-items: center;
+  }
+  .value .photo {
+    aspect-ratio: 1.32;
+  }
+  .value h2 {
+    font-size: clamp(34px, 3.6vw, 60px);
+  }
+  .foot {
+    grid-template-columns: 1fr 0.7fr 1.15fr 1fr;
+    gap: 4%;
+    align-items: start;
+    padding: 72px 0 48px;
+  }
+  .story:not(.lead) {
+    padding-left: 18%;
+    max-width: 1080px;
+  }
+  .search {
+    max-width: 700px;
+  }
+}
+@media (max-width: 540px) {
+  #comparison table,
+  #comparison tbody,
+  #comparison tr,
+  #comparison td {
+    display: block;
+    width: 100%;
+    border: none;
+  }
+  #comparison thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  #comparison tr {
+    border-bottom: 1px solid var(--border);
+    padding: 14px 0;
+  }
+  #comparison td {
+    padding: 3px 0;
+    font-size: 15px;
+  }
+  #comparison td:first-child {
+    font-size: 18px;
+    font-weight: 750;
+  }
+  #comparison td:nth-child(2):before {
+    content: "Ownership · ";
+    font-weight: 700;
+    color: var(--gold);
+  }
+  #comparison td:nth-child(3):before {
+    content: "Discuss · ";
+    font-weight: 700;
+    color: var(--gold);
+  }
+  body .pageIntro .actions .btn,
+  body .quiz .actions .btn,
+  body .dark .split .btn,
+  body .consult .btn {
+    width: 100%;
+  }
+}
+@media print {
+  body:has(.result)
+    :is(
+      header,
+      footer,
+      .rail,
+      main > *,
+      article > *,
+      .finder > div:first-child
+    ):not(:has(.result)) {
+    display: none !important;
+  }
+  body:has(.result) * {
+    visibility: hidden;
+  }
+  body:has(.result) .result,
+  body:has(.result) .result * {
+    visibility: visible;
+  }
+  .result {
+    position: absolute;
+    inset: 0;
+    padding: 32px;
+    background: white;
+    color: black;
+  }
+  body:has(.result) .result :is(.actions, .textlink) {
+    display: none;
+  }
+  body:has(.result) {
+    height: 100vh;
+    overflow: hidden;
+  }
+  header,
+  footer,
+  .rail {
+    display: none !important;
+  }
+}
