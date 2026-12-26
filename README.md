@@ -20,6 +20,12 @@ Use Node 24 LTS with node:sqlite enabled or the tested Node 26.14.0. Run all com
 - Public assets are ready to use. scripts/assets.mjs uses the original PNG and the two private working photographs in work/ to regenerate optimised derivatives. The website build does not depend on these working images. Keep them private. The supplied PDFs, chat photos, video and private brief are outside public/.
 - The runtime loads migrations/001-initial.sql on first database use. It checks PRAGMA user_version and creates the tables inside an immediate transaction. Future migrations must increment the version and be applied in sequence. Never overwrite an existing database with a test copy.
 
+## Deploy on Netlify
+
+For Netlify, connect main and keep the included netlify.toml. Use Node 24 for build and Functions. The Netlify build selects site-wide Netlify Blobs instead of a local file. No DB_PATH is required. The default allowed browser origin is the production URL from the build. If necessary set APP_ORIGIN to the exact public HTTPS origin without a trailing slash. Set ADMIN_EMAIL and ADMIN_HASH as private Functions variables and redeploy to enable admin access. Never commit these values. Local records do not migrate automatically.
+
+This low-volume configuration uses a single private records-v1 snapshot in the mr-private store with conditional writes. Concurrent edits may require retrying. Restrict access to deployments and do not run untrusted previews against the production store. Plan backups and migrate to a managed transactional database as traffic or record counts grow. Public pages fall back to the bundled catalogue on storage errors. Check Functions logs if saved content is missing. Run node tests/blobs.mjs after building locally to exercise the emulator.
+
 ## Deploy to a single persistent server
 
 Use a supported Node host with durable local disk and a single application instance. An ephemeral filesystem, multiple independent replicas or a static-only host would lose or fragment data. For horizontal scaling, move the persistence layer, rate limits and sessions to a shared transactional database first.

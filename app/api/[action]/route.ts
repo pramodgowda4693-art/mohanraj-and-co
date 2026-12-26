@@ -2,6 +2,7 @@ import { NextResponse, after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
+  withStorage,
   authorized,
   allowed,
   login,
@@ -82,7 +83,7 @@ export async function POST(
   const origin = req.headers.get("origin");
   if (
     !origin ||
-    origin !== (process.env.APP_ORIGIN || domain) ||
+    origin !== (process.env.APP_ORIGIN || process.env.MR_SITE_URL || domain) ||
     !req.headers.get("content-type")?.startsWith("application/json")
   )
     return error("Invalid request origin.", 403);
@@ -91,144 +92,154 @@ export async function POST(
     const raw = await req.text();
     if (raw.length > 60000) return error();
     const body = JSON.parse(raw);
-    const db = database();
-    if (action === "event") {
-      if (!allowed(req, "metrics", 150, 60)) return limited();
-      const event = z
-        .enum(["phone", "whatsapp", "service", "start", "success", "finder"])
-        .parse(body.event);
-      db.prepare(
-        "INSERT INTO metrics VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET count=count+1",
-      ).run(event);
-      return json({ ok: true });
-    }
-    if (action === "enquiry") {
-      if (!allowed(req, "form", 12)) return limited();
-      const f = enquiry.parse(body);
-      const service =
-        f.service === "general"
-          ? "General enquiry"
-          : content().services.find((s) => s.slug === f.service)?.title;
-      if (!service)
-        return error("This service is unavailable. Choose another option.");
-      const id = "MR-" + randomUUID().slice(0, 13).toUpperCase();
-      db.exec("BEGIN IMMEDIATE");
-      try {
-        const old = db
-          .prepare("SELECT id FROM enquiries WHERE requestKey=?")
-          .get(f.key);
-        if (old) {
-          db.exec("COMMIT");
-          return json({ id: old.id });
-        }
-        if (
-          db
-            .prepare(
-              "SELECT 1 FROM enquiries WHERE phone=? AND service=? AND created>?",
-            )
-            .get(f.phone, service, new Date(Date.now() - 60000).toISOString())
-        ) {
-          db.exec("ROLLBACK");
-          return error(
-            "A similar request was saved recently. Wait a minute before trying again.",
-            409,
-          );
-        }
+    let notification = "";
+    const response = await withStorage(async () => {
+      const db = database();
+      if (action === "event") {
+        if (!allowed(req, "metrics", 150, 60)) return limited();
+        const event = z
+          .enum(["phone", "whatsapp", "service", "start", "success", "finder"])
+          .parse(body.event);
         db.prepare(
-          "INSERT INTO enquiries(id,requestKey,created,name,phone,email,method,service,message,consent) VALUES (?,?,?,?,?,?,?,?,?,?)",
-        ).run(
-          id,
-          f.key,
-          new Date().toISOString(),
-          f.name,
-          f.phone,
-          f.email,
-          f.method,
-          service,
-          f.message,
-          "Contact about enquiry v1",
-        );
-        db.exec("COMMIT");
-      } catch (e) {
-        db.exec("ROLLBACK");
-        throw e;
+          "INSERT INTO metrics VALUES(date('now'),?,1) ON CONFLICT(day,event) DO UPDATE SET count=count+1",
+        ).run(event);
+        return json({ ok: true });
       }
-      after(() => notify(id));
-      return json({ id }, 201);
-    }
-    if (action === "login") {
-      if (!allowed(req, "login", 6, 900)) return limited();
-      const ok = await login(
-        z.email().parse(body.email),
-        z.string().min(1).max(160).parse(body.password),
-      );
-      return ok
-        ? json({ ok })
-        : error("Sign-in failed. Check the account details.", 401);
-    }
-    if (!(await authorized())) return error("Please sign in again.", 401);
-    if (action === "logout") {
-      await logout();
-      return json({ ok: true });
-    }
-    if (action === "list")
-      return json({
-        site: content(true),
-        rows: db
-          .prepare(
-            "SELECT id,created,name,phone,email,method,message,service,status,follow,notes FROM enquiries ORDER BY created DESC",
-          )
-          .all(),
-        metrics: db
-          .prepare(
-            "SELECT event,sum(count) AS total FROM metrics GROUP BY event",
-          )
-          .all(),
-      });
-    if (action === "update") {
-      const row = z
-        .object({
-          id: text,
-          status: z.enum(statuses),
-          notes: z.string().max(6000),
-          follow: z.union([z.literal(""), z.iso.date()]),
-        })
-        .parse(body);
-      if (
-        !db
-          .prepare("UPDATE enquiries SET status=?,notes=?,follow=? WHERE id=?")
-          .run(row.status, row.notes, row.follow, row.id).changes
-      )
-        return error("Enquiry no longer exists.", 404);
-    } else if (action === "delete") {
-      if (
-        body.confirm !== true ||
-        !db.prepare("DELETE FROM enquiries WHERE id=?").run(text.parse(body.id))
-          .changes
-      )
-        return error();
-    } else if (action === "save") {
-      const kind = z.enum(["config", "services", "articles"]).parse(body.kind);
-      const item =
-        kind === "config" ? config.parse(body.item) : entry.parse(body.item);
-      if (
-        "slug" in item &&
-        item.published &&
-        (!item.description ||
-          !item.sections.length ||
-          !item.check.length ||
-          !item.faq.length ||
-          (kind === "services" && (!item.questions.length || !item.wa)) ||
-          (kind === "articles" && !item.topic))
-      )
-        return error(
-          "Complete the introduction, sections, checklist, FAQ and service questions or article topic before publishing.",
+      if (action === "enquiry") {
+        if (!allowed(req, "form", 12)) return limited();
+        const f = enquiry.parse(body);
+        const service =
+          f.service === "general"
+            ? "General enquiry"
+            : content().services.find((s) => s.slug === f.service)?.title;
+        if (!service)
+          return error("This service is unavailable. Choose another option.");
+        const id = "MR-" + randomUUID().slice(0, 13).toUpperCase();
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          const old = db
+            .prepare("SELECT id FROM enquiries WHERE requestKey=?")
+            .get(f.key);
+          if (old) {
+            db.exec("COMMIT");
+            return json({ id: old.id });
+          }
+          if (
+            db
+              .prepare(
+                "SELECT 1 FROM enquiries WHERE phone=? AND service=? AND created>?",
+              )
+              .get(f.phone, service, new Date(Date.now() - 60000).toISOString())
+          ) {
+            db.exec("ROLLBACK");
+            return error(
+              "A similar request was saved recently. Wait a minute before trying again.",
+              409,
+            );
+          }
+          db.prepare(
+            "INSERT INTO enquiries(id,requestKey,created,name,phone,email,method,service,message,consent) VALUES (?,?,?,?,?,?,?,?,?,?)",
+          ).run(
+            id,
+            f.key,
+            new Date().toISOString(),
+            f.name,
+            f.phone,
+            f.email,
+            f.method,
+            service,
+            f.message,
+            "Contact about enquiry v1",
+          );
+          db.exec("COMMIT");
+        } catch (e) {
+          db.exec("ROLLBACK");
+          throw e;
+        }
+        notification = id;
+        return json({ id }, 201);
+      }
+      if (action === "login") {
+        if (!allowed(req, "login", 6, 900)) return limited();
+        const ok = await login(
+          z.email().parse(body.email),
+          z.string().min(1).max(160).parse(body.password),
         );
-      db.prepare(
-        "INSERT INTO content VALUES(?,?,?) ON CONFLICT(kind,slug) DO UPDATE SET value=excluded.value",
-      ).run(kind, "slug" in item ? item.slug : "site", JSON.stringify(item));
-    } else return error("Unknown action", 404);
-    return json({ ok: true });
+        return ok
+          ? json({ ok })
+          : error("Sign-in failed. Check the account details.", 401);
+      }
+      if (!(await authorized())) return error("Please sign in again.", 401);
+      if (action === "logout") {
+        await logout();
+        return json({ ok: true });
+      }
+      if (action === "list")
+        return json({
+          site: content(true),
+          rows: db
+            .prepare(
+              "SELECT id,created,name,phone,email,method,message,service,status,follow,notes FROM enquiries ORDER BY created DESC",
+            )
+            .all(),
+          metrics: db
+            .prepare(
+              "SELECT event,sum(count) AS total FROM metrics GROUP BY event",
+            )
+            .all(),
+        });
+      if (action === "update") {
+        const row = z
+          .object({
+            id: text,
+            status: z.enum(statuses),
+            notes: z.string().max(6000),
+            follow: z.union([z.literal(""), z.iso.date()]),
+          })
+          .parse(body);
+        if (
+          !db
+            .prepare(
+              "UPDATE enquiries SET status=?,notes=?,follow=? WHERE id=?",
+            )
+            .run(row.status, row.notes, row.follow, row.id).changes
+        )
+          return error("Enquiry no longer exists.", 404);
+      } else if (action === "delete") {
+        if (
+          body.confirm !== true ||
+          !db
+            .prepare("DELETE FROM enquiries WHERE id=?")
+            .run(text.parse(body.id)).changes
+        )
+          return error();
+      } else if (action === "save") {
+        const kind = z
+          .enum(["config", "services", "articles"])
+          .parse(body.kind);
+        const item =
+          kind === "config" ? config.parse(body.item) : entry.parse(body.item);
+        if (
+          "slug" in item &&
+          item.published &&
+          (!item.description ||
+            !item.sections.length ||
+            !item.check.length ||
+            !item.faq.length ||
+            (kind === "services" && (!item.questions.length || !item.wa)) ||
+            (kind === "articles" && !item.topic))
+        )
+          return error(
+            "Complete the introduction, sections, checklist, FAQ and service questions or article topic before publishing.",
+          );
+        db.prepare(
+          "INSERT INTO content VALUES(?,?,?) ON CONFLICT(kind,slug) DO UPDATE SET value=excluded.value",
+        ).run(kind, "slug" in item ? item.slug : "site", JSON.stringify(item));
+      } else return error("Unknown action", 404);
+      return json({ ok: true });
+    });
+    if (notification) after(() => notify(notification));
+    return response;
   } catch (e) {
     if (e instanceof z.ZodError || e instanceof SyntaxError) return error();
     console.error("Storage operation failed", action);

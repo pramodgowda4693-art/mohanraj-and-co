@@ -1,5 +1,11 @@
 export default {
   poweredByHeader: false,
+  serverExternalPackages: ["undici"],
+  env:
+    process.env.NETLIFY === "true"
+      ? { MR_HOSTED: "1", MR_SITE_URL: process.env.URL || "" }
+      : {},
+  outputFileTracingIncludes: { "/*": ["./migrations/*.sql"] },
   trailingSlash: true,
   devIndicators: false,
   async headers() {

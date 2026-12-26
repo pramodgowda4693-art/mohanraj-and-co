@@ -7,8 +7,24 @@ import { cookies } from "next/headers";
 import { catalogue, config } from "./services";
 import { articles } from "./articles";
 import type { Site, Entry, Config } from "./model";
+import { AsyncLocalStorage } from "node:async_hooks";
+import { getStore } from "@netlify/blobs";
+import { fetch as nativeFetch } from "undici";
+// Next's patched fetch clones response streams. Blobs cancels the unused stream on 404.
+const privateStore = () =>
+  getStore({
+    name: "mr-private",
+    consistency: "strong",
+    fetch: nativeFetch as unknown as typeof fetch,
+  });
+const hosted = () =>
+  process.env.MR_HOSTED === "1" || !!process.env.NETLIFY_BLOBS_CONTEXT;
+const scope = new AsyncLocalStorage<DatabaseSync>();
 let db: DatabaseSync;
 export function database() {
+  const scoped = scope.getStore();
+  if (scoped) return scoped;
+  if (hosted()) throw Error("Hosted database requires request scope");
   if (!db) {
     const file = resolve(process.env.DB_PATH || "data/mohanraj.sqlite");
     mkdirSync(dirname(file), { recursive: true, mode: 0o700 });
@@ -23,13 +39,86 @@ export function database() {
   }
   return db;
 }
-export function content(privateView = false): Site {
+export async function withStorage<T>(fn: () => Promise<T>): Promise<T> {
+  if (!hosted()) return fn();
+  const store = privateStore();
+  const tables = ["content", "sessions", "limits", "metrics", "enquiries"];
+  const snapshot = await store.getWithMetadata("records-v1", { type: "json" });
+  const sql = new DatabaseSync(":memory:");
+  try {
+    sql.exec(readFileSync(resolve("migrations/001-initial.sql"), "utf8"));
+    if (snapshot)
+      for (const table of tables) {
+        const rows = snapshot.data[table] as (string | number)[][];
+        if (rows.length) {
+          const insert = sql.prepare(
+            "INSERT INTO " +
+              table +
+              " VALUES (" +
+              rows[0].map(() => "?").join(",") +
+              ")",
+          );
+          for (const row of rows) insert.run(...row);
+        }
+      }
+    const changes = () => sql.prepare("SELECT total_changes() AS n").get()?.n;
+    const before = changes();
+    const result = await scope.run(sql, fn);
+    if (changes() !== before) {
+      const data = Object.fromEntries(
+        tables.map((t) => [
+          t,
+          sql
+            .prepare("SELECT * FROM " + t)
+            .all()
+            .map((row) => Object.values(row)),
+        ]),
+      );
+      const saved = await store.setJSON(
+        "records-v1",
+        data,
+        snapshot ? { onlyIfMatch: snapshot.etag } : { onlyIfNew: true },
+      );
+      if (!saved.modified) throw Error("Concurrent update, retry");
+    }
+    return result;
+  } finally {
+    sql.close();
+  }
+}
+export async function publicContent() {
+  if (!hosted()) return content();
+  try {
+    const store = privateStore();
+    const data = await store.get("records-v1", { type: "json" });
+    return content(
+      false,
+      data
+        ? data.content.map(([kind, slug, value]: string[]) => ({
+            kind,
+            slug,
+            value,
+          }))
+        : [],
+    );
+  } catch (err) {
+    console.error(
+      "Hosted content unavailable, serving bundled catalogue",
+      err instanceof Error ? err.name : "error",
+    );
+    return content(false, []);
+  }
+}
+export function content(
+  privateView = false,
+  rows?: Record<string, unknown>[],
+): Site {
   const data = {
     services: new Map(catalogue.map((e) => [e.slug, e])),
     articles: new Map(articles.map((e) => [e.slug, e])),
   };
   let settings = config;
-  for (const r of database().prepare("SELECT * FROM content").all()) {
+  for (const r of rows ?? database().prepare("SELECT * FROM content").all()) {
     const v = JSON.parse(String(r.value));
     if (r.kind === "config") settings = v as Config;
     else data[r.kind as keyof typeof data].set(String(r.slug), v);
@@ -79,7 +168,7 @@ export async function login(email: string, password: string) {
   (await cookies()).set(cookie, token, {
     httpOnly: true,
     sameSite: "strict",
-    secure: (process.env.APP_ORIGIN || "").startsWith("https://"),
+    secure: hosted() || (process.env.APP_ORIGIN || "").startsWith("https://"),
     path: "/",
     maxAge: 28800,
   });
@@ -98,8 +187,9 @@ export function allowed(
   limit: number,
   seconds = 600,
 ) {
-  const client =
-    process.env.TRUST_PROXY === "1"
+  const client = hosted()
+    ? req.headers.get("x-nf-client-connection-ip") || "local"
+    : process.env.TRUST_PROXY === "1"
       ? req.headers.get("x-real-ip") || "local"
       : "local";
   const now = Date.now(),

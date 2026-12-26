@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { content } from "../../lib/db";
+import { publicContent } from "../../lib/db";
 import { domain, display, phoneText } from "../../lib/model";
 import { Header } from "../nav";
 import { Home, ServiceIndex, BusinessFinder } from "../home";
@@ -9,7 +9,7 @@ import { Footer, About, Legal, Detail, time, consultation } from "../pages";
 import { Library } from "../library";
 import { Go, Whats } from "../ui";
 export const dynamic = "force-dynamic";
-const siteData = cache(() => content());
+const siteData = cache(publicContent);
 type Props = { params: Promise<{ path?: string[] }> };
 const pages: Record<string, string[]> = {
   about: [
@@ -46,7 +46,7 @@ const pages: Record<string, string[]> = {
   ],
 };
 async function resolve({ params }: Props) {
-  const site = siteData(),
+  const site = await siteData(),
     c = site.config,
     parts = (await params).path || [],
     [page, slug] = parts,

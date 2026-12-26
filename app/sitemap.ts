@@ -1,8 +1,8 @@
-import { content } from "../lib/db";
+import { publicContent } from "../lib/db";
 import { domain, pathFor, articlePath } from "../lib/model";
 export const dynamic = "force-dynamic";
-export default function sitemap() {
-  const s = content();
+export default async function sitemap() {
+  const s = await publicContent();
   return [
     "/",
     "/services/",

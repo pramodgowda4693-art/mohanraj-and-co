@@ -1,4 +1,4 @@
-import { authorized } from "../../lib/db";
+import { authorized, withStorage } from "../../lib/db";
 import Console from "./console";
 export const dynamic = "force-dynamic";
 export const metadata = {
@@ -6,5 +6,5 @@ export const metadata = {
   robots: { index: false, follow: false },
 };
 export default async function Admin() {
-  return <Console signed={await authorized()} />;
+  return <Console signed={await withStorage(authorized).catch(() => false)} />;
 }
