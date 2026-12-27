@@ -147,7 +147,7 @@ export function Header({
     ["Home", "/"],
     ["About Us", "/about/"],
     ["Services", "/services/"],
-    ["Knowledge Centre", "/knowledge-centre/"],
+    ["FAQs", "/faqs/"],
     ["Contact", "/contact/"],
   ];
   useEffect(() => {

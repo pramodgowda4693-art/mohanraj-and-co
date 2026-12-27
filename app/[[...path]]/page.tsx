@@ -5,8 +5,8 @@ import { domain, display, phoneText, instagram } from "../../lib/model";
 import { Header } from "../nav";
 import { Home, ServiceIndex, BusinessFinder } from "../home";
 import { Consult } from "../forms";
-import { Footer, About, Legal, Detail, time, consultation } from "../pages";
-import { Library } from "../library";
+import { Footer, About, Legal, Detail, consultation } from "../pages";
+import { FaqDirectory } from "../faqs";
 import { Go, Whats } from "../ui";
 export const dynamic = "force-dynamic";
 const siteData = cache(publicContent);
@@ -20,9 +20,13 @@ const pages: Record<string, string[]> = {
     "Services",
     "Compare DSC, business registration, GST, tax filing and licensing assistance. Build a checklist for your business.",
   ],
+  faqs: [
+    "FAQs",
+    "Frequently asked questions across all Mohanraj & Co. services — DSC, company registration, Startup India, GST, income tax, FSSAI, trademarks and licences.",
+  ],
   "knowledge-centre": [
-    "Knowledge Centre",
-    "Practical Indian business guides to digital signatures, token security, renewal, online filings and e-tendering.",
+    "FAQs & Guides",
+    "Frequently asked questions and guides across all Mohanraj & Co. services.",
   ],
   contact: [
     "Contact",
@@ -197,27 +201,20 @@ export default async function Page(props: Props) {
             </div>
             <Consult site={consultation(site)} />
           </>
-        ) : page === "knowledge-centre" ? (
-          <Library
-            cards={site.articles.map((a) => ({
-              slug: a.slug,
-              title: a.title,
-              image: a.image,
-              description: a.description,
-              time: time(a),
-              category:
-                a.topic === "digital-signature-certificate"
-                  ? /tender/i.test(a.title)
-                    ? "E-tendering"
-                    : /token|problem/i.test(a.title)
-                      ? "Tokens & support"
-                      : /renewal|application/i.test(a.title)
-                        ? "Applications & renewals"
-                        : "DSC essentials"
-                  : site.services.find((s) => s.slug === a.topic)?.title ||
-                    "Business",
-            }))}
-          />
+        ) : page === "faqs" || page === "knowledge-centre" ? (
+          <>
+            <FaqDirectory
+              groups={site.services
+                .filter((s) => s.faq.length > 0)
+                .map((s) => ({
+                  slug: s.slug,
+                  title: s.title,
+                  description: s.description,
+                  faq: s.faq,
+                }))}
+            />
+            <Consult site={consultation(site)} />
+          </>
         ) : (
           <Legal site={site} page={page} title={title} />
         )}

@@ -1,7 +1,6 @@
 import {
   ArrowDown,
   ArrowRight,
-  FileSignature,
   Compass,
   ShieldCheck,
   ClipboardCheck,
@@ -9,7 +8,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { type Site, pathFor, dsc, display, chat } from "../lib/model";
-import { Photo, Go, label, WA, Questions } from "./ui";
+import { Photo, Go, label, WA } from "./ui";
 import { Discover } from "./discover";
 import { Consult, Finder } from "./forms";
 export function ServiceIndex({
@@ -168,17 +167,6 @@ export function Home({ site }: { site: Site }) {
               <span className="shortLabel">WhatsApp</span>
             </a>
           </div>
-          {flag && (
-            <a className="dscPrompt" href={pathFor(dsc)}>
-              <FileSignature />
-              <span>
-                Need a Digital Signature Certificate?{" "}
-                <strong>
-                  Explore DSC assistance <ArrowRight />
-                </strong>
-              </span>
-            </a>
-          )}
         </div>
         <a href="#services" className="down" aria-label="Scroll to services">
           <ArrowDown />
@@ -251,44 +239,6 @@ export function Home({ site }: { site: Site }) {
         </section>
       )}
       <Steps />
-      <section className="tint">
-        <div className="wrap space split cases">
-          <div>
-            <div className="eyebrow">Practical examples</div>
-            <h2>
-              What’s worth checking <em>before you file?</em>
-            </h2>
-            <p>
-              Explore five situations where a short conversation can change what
-              you prepare.
-            </p>
-          </div>
-          <Questions
-            items={[
-              [
-                "Two founders plan to raise capital",
-                "An informal split may leave voting rights unclear when an investor arrives. Map ownership, contributions and decisions first. We can compare structures with you before you reserve a name.",
-              ],
-              [
-                "A director’s certificate has expired",
-                "A token may still appear on the computer after the certificate expires. Check the dates and filing portal now. We can help organise renewal and a test of the replacement.",
-              ],
-              [
-                "A purchase is missing from GST records",
-                "Booking an invoice twice to match a statement can distort credit. Compare the supplier reference, period and any credit notes. We can help prepare a reconciliation before you contact the supplier.",
-              ],
-              [
-                "A freelancer also earned a salary",
-                "Relying on one employer statement can leave out project income. Match invoices with settlements. We can help separate fees, reimbursements and deductions before filing.",
-              ],
-              [
-                "A home kitchen starts supplying shops",
-                "Production and packaging may change the relevant food category. List each site and activity. We can compare the list with FoSCoS before you select a route.",
-              ],
-            ]}
-          />
-        </div>
-      </section>
       <BusinessFinder site={site} />
       <section className="wrap space exploreStrip" aria-label="Explore Mohanraj & Co.">
         <div className="exploreCard">
@@ -316,13 +266,14 @@ export function Home({ site }: { site: Site }) {
             loading="lazy"
           />
           <div>
-            <h3>Knowledge Centre</h3>
+            <h3>FAQs</h3>
             <p>
-              Stay updated with practical insights on digital signatures,
-              taxation, compliance and business registrations.
+              Browse clear answers across all our services — company
+              registration, Startup India, DSC, GST, income tax, FSSAI,
+              trademarks and licences.
             </p>
-            <a href="/knowledge-centre/" className="btn">
-              Explore Articles
+            <a href="/faqs/" className="btn">
+              Explore FAQs
             </a>
           </div>
         </div>

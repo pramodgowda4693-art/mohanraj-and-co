@@ -157,7 +157,7 @@ export function Detail({
           <div>
             <div className="eyebrow">
               {article
-                ? "Knowledge Centre · " + time(e) + " min read"
+                ? "Guide · " + time(e) + " min read"
                 : "Online assistance · Bengaluru"}
             </div>
             <h1>{e.title}</h1>
@@ -584,7 +584,7 @@ export function Footer({ site }: { site: Site }) {
             <strong>Explore</strong>
             <a href="/about/">About Us</a>
             <a href="/services/">Services</a>
-            <a href="/knowledge-centre/">Knowledge Centre</a>
+            <a href="/faqs/">FAQs</a>
             <a href="/contact/">Contact</a>
           </div>
           <div className="footCol">

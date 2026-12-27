@@ -7,7 +7,7 @@ export default async function sitemap() {
     "/",
     "/services/",
     "/about/",
-    "/knowledge-centre/",
+    "/faqs/",
     "/contact/",
     "/terms/",
     "/disclaimer/",
