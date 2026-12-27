@@ -1,4 +1,13 @@
-import { ArrowDown, ArrowRight, FileSignature, Compass } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowRight,
+  FileSignature,
+  Compass,
+  ShieldCheck,
+  ClipboardCheck,
+  Users,
+  Trophy,
+} from "lucide-react";
 import { type Site, pathFor, dsc, display, chat } from "../lib/model";
 import { Photo, Go, label, WA, Questions } from "./ui";
 import { Discover } from "./discover";
@@ -137,7 +146,7 @@ export function Home({ site }: { site: Site }) {
         </div>
         <div className="wrap heroInside">
           <div className="eyebrow">
-            Taxation <b>·</b> Registration <b>·</b> Compliance
+            Audit <b>•</b> Taxation <b>•</b> Compliance <b>•</b> Advisory
           </div>
           <h1>
             {c.headline} <em>{c.accent}</em>
@@ -174,6 +183,45 @@ export function Home({ site }: { site: Site }) {
         <a href="#services" className="down" aria-label="Scroll to services">
           <ArrowDown />
         </a>
+      </section>
+      <section className="resultsStrip" aria-label="Our results">
+        <div className="wrap resultsGrid">
+          {[
+            {
+              icon: <ShieldCheck aria-hidden />,
+              value: "20+",
+              label: "Happy Customers",
+              sub: "Across India",
+            },
+            {
+              icon: <ClipboardCheck aria-hidden />,
+              value: "2+",
+              label: "Years of Experience",
+              sub: "Delivering Excellence",
+            },
+            {
+              icon: <Users aria-hidden />,
+              value: "50+",
+              label: "Projects Completed",
+              sub: "Successfully",
+            },
+            {
+              icon: <Trophy aria-hidden />,
+              value: "100%",
+              label: "Commitment",
+              sub: "To Quality",
+            },
+          ].map((stat) => (
+            <div className="resultStat" key={stat.label}>
+              <div className="statIcon">{stat.icon}</div>
+              <div>
+                <strong>{stat.value}</strong>
+                <span>{stat.label}</span>
+                <small>{stat.sub}</small>
+              </div>
+            </div>
+          ))}
+        </div>
       </section>
       <ServiceIndex site={site} />
       {flag && (
@@ -242,6 +290,60 @@ export function Home({ site }: { site: Site }) {
         </div>
       </section>
       <BusinessFinder site={site} />
+      <section className="wrap space exploreStrip" aria-label="Explore Mohanraj & Co.">
+        <div className="exploreCard">
+          <div>
+            <h3>About Mohanraj &amp; Co.</h3>
+            <p>
+              A professional firm providing audit support, taxation, accounting
+              and business compliance services built on integrity, transparency
+              and commitment.
+            </p>
+            <a href="/about/" className="btn outline">
+              Know More About Us
+            </a>
+          </div>
+          <img
+            src="/assets/office.webp"
+            alt="Illustrative workspace"
+            loading="lazy"
+          />
+        </div>
+        <div className="exploreCard darkCard">
+          <img
+            src="/assets/token.webp"
+            alt="Illustrative digital signature token"
+            loading="lazy"
+          />
+          <div>
+            <h3>Knowledge Centre</h3>
+            <p>
+              Stay updated with practical insights on digital signatures,
+              taxation, compliance and business registrations.
+            </p>
+            <a href="/knowledge-centre/" className="btn">
+              Explore Articles
+            </a>
+          </div>
+        </div>
+        <div className="exploreCard">
+          <div>
+            <h3>Ready to get started?</h3>
+            <p>
+              Our team is here to assist you with organised documentation and
+              dependable compliance guidance.
+            </p>
+            <a href="/contact/#enquire" className="btn outline">
+              Contact Us Today
+            </a>
+          </div>
+          <img
+            src="/assets/tax.webp"
+            alt="Illustrative financial documents"
+            loading="lazy"
+          />
+        </div>
+      </section>
       <Consult site={{ config: c, services: services.map(display) }} />
     </>
   );

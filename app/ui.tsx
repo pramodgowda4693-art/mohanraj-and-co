@@ -99,16 +99,37 @@ export function List({ items }: { items: string[] }) {
     </ul>
   );
 }
+export function IG() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+    >
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+    </svg>
+  );
+}
 export function Questions({ items }: { items: Entry["faq"] }) {
   return (
     <div className="faq">
       {items.map(([q, a]) => (
-        <details key={q}>
+        <details key={q} className="faq-item">
           <summary>
-            {q}
+            <span>{q}</span>
             <ChevronDown />
           </summary>
-          <p>{a}</p>
+          <div className="faq-answer">
+            <p>{a}</p>
+          </div>
         </details>
       ))}
     </div>

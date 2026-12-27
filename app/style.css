@@ -6,16 +6,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Cormorant;
-  src: url("/assets/cormorant-garamond-normal.woff2") format("woff2");
-  font-weight: 300 700;
-  font-display: swap;
-}
-@font-face {
-  font-family: Cormorant;
-  src: url("/assets/cormorant-garamond-italic.woff2") format("woff2");
-  font-weight: 300 700;
-  font-style: italic;
+  font-family: Lora;
+  src: url("/assets/lora-normal.woff2") format("woff2");
+  font-weight: 400 700;
   font-display: swap;
 }
 :root {
@@ -36,7 +29,7 @@
   --gold: var(--gold-700);
   --gutter: clamp(20px, 5.6vw, 24px);
   --head: 74px;
-  --serif: Cormorant, Georgia, serif;
+  --serif: Lora, Georgia, serif;
 }
 * {
   box-sizing: border-box;
@@ -128,22 +121,23 @@ h2,
 h3,
 h4 {
   font-family: var(--serif);
-  font-weight: 600;
-  letter-spacing: -0.035em;
-  line-height: 1.06;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.14;
   text-wrap: balance;
   overflow-wrap: break-word;
 }
 h1 {
-  font-size: clamp(40px, 9.9vw, 56px);
+  font-size: clamp(32px, 8.2vw, 46px);
 }
 h2 {
-  font-size: clamp(36px, 8.6vw, 44px);
+  font-size: clamp(28px, 6.8vw, 38px);
 }
 h3 {
-  font-size: clamp(28px, 2.5vw, 38px);
+  font-size: clamp(22px, 2.2vw, 30px);
 }
 em {
+  font-style: normal;
   font-weight: 500;
   color: var(--gold);
 }
@@ -341,8 +335,8 @@ picture {
 }
 @media (max-width: 365px) {
   body .hero h1 {
-    font-size: 11.45vw;
-    line-height: 1.08;
+    font-size: 9.2vw;
+    line-height: 1.14;
   }
   body .hero em {
     white-space: nowrap;
@@ -350,8 +344,8 @@ picture {
 }
 @media (min-width: 761px) {
   body .hero h1 {
-    max-width: 8.3em;
-    font-size: clamp(48px, 6.05vw, 96px);
+    max-width: 10.5em;
+    font-size: clamp(38px, 4.6vw, 72px);
   }
   body .down {
     left: 42%;
@@ -424,6 +418,30 @@ dialog details a {
   padding: 10px 14px;
   font-weight: 500;
 }
+dialog details.drawerServices > details {
+  border-left: 3px solid var(--gold-400);
+  background: var(--porcelain);
+}
+dialog details.drawerServices > details > summary {
+  padding: 0 4px 0 14px;
+  font-size: 15.5px;
+  font-weight: 650;
+  color: var(--navy-950);
+}
+dialog details.drawerServices > details > a {
+  padding: 10px 12px 10px 26px;
+  font-size: 14.5px;
+  background: white;
+  color: var(--graphite);
+}
+dialog details.drawerServices > a.drawerAllServices {
+  padding: 10px 14px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--gold-700);
+  background: var(--ivory);
+  border-left: 3px solid var(--gold-600);
+}
 dialog .btn {
   width: 100%;
   margin-top: 16px;
@@ -435,7 +453,7 @@ summary {
 summary::-webkit-details-marker {
   display: none;
 }
-details[open] summary svg {
+details[open] > summary svg {
   transform: rotate(180deg);
 }
 details[open] p,
@@ -530,10 +548,10 @@ details[open] a,
   width: 24px;
 }
 .hero h1 {
-  font-size: clamp(38px, 10.8vw, 55px);
-  font-weight: 600;
-  line-height: 1.01;
-  letter-spacing: -0.045em;
+  font-size: clamp(32px, 8.8vw, 46px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: initial;
   animation: rise 0.65s ease-out;
 }
@@ -626,12 +644,10 @@ details[open] a,
 .sectionhead .textlink svg:first-child {
   color: var(--gold);
 }
-.row,
-.faq details {
+.row {
   border-top: 1px solid var(--border);
 }
-.row:last-child,
-.faq details:last-child {
+.row:last-child {
   border-bottom: 1px solid var(--border);
 }
 .row button {
@@ -641,8 +657,8 @@ details[open] a,
   grid-template-columns: 24px auto 22px;
   gap: 12px;
   text-align: left;
-  font: 600 clamp(23px, 5.5vw, 32px)/1.15 var(--serif);
-  letter-spacing: -0.025em;
+  font: 500 clamp(20px, 4.8vw, 28px)/1.22 var(--serif);
+  letter-spacing: -0.015em;
   padding: 19px 0;
 }
 .row button small {
@@ -769,17 +785,50 @@ details[open] a,
   left: 1px;
   top: 7px;
 }
+.faq {
+  display: grid;
+  gap: 12px;
+}
+.faq details {
+  background: white;
+  border: 1px solid #d5dbe2;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(6, 26, 56, 0.04);
+}
 .faq summary {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 18px 0;
-  line-height: 1.4;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  line-height: 1.45;
   font-weight: 700;
+  font-size: clamp(15px, 1.15vw, 17px);
+  color: var(--navy-950);
+  background: #f5efe2;
+  border-left: 4px solid var(--gold-600);
 }
-.faq p {
-  margin-top: 0;
+.faq summary:hover {
+  background: #efe6d2;
+}
+.faq details[open] summary {
+  background: #efe6d2;
+  border-bottom: 1px solid #dfd3ba;
+}
+.faq summary span {
+  text-align: left;
+  flex: 1;
+}
+.faq .faq-answer {
+  padding: 16px 20px;
+  background: white;
+}
+.faq .faq-answer p {
+  margin: 0;
   font-size: 16px;
+  line-height: 1.68;
+  color: #384454;
 }
 @keyframes rise {
   from {
@@ -890,10 +939,10 @@ details[open] a,
     --head: 86px;
   }
   h1 {
-    font-size: clamp(54px, 5.1vw, 80px);
+    font-size: clamp(38px, 4.1vw, 62px);
   }
   h2 {
-    font-size: clamp(44px, 4.1vw, 66px);
+    font-size: clamp(30px, 3.2vw, 48px);
   }
   .eyebrow {
     font-size: 12px;
@@ -918,9 +967,9 @@ details[open] a,
     width: 40px;
   }
   .hero h1 {
-    font-size: clamp(52px, 5.61vw, 92px);
-    max-width: 10.1em;
-    line-height: 1.015;
+    font-size: clamp(38px, 4.6vw, 72px);
+    max-width: 10.5em;
+    line-height: 1.1;
   }
   .hero p {
     font-size: clamp(16px, 1.31vw, 20px);
@@ -1010,8 +1059,8 @@ details[open] a,
     align-items: start;
   }
   .row button {
-    padding-block: clamp(17px, 1.6vw, 27px);
-    font-size: clamp(24px, 2.2vw, 36px);
+    padding-block: clamp(16px, 1.5vw, 24px);
+    font-size: clamp(20px, 1.8vw, 28px);
     grid-template-columns: 36px auto 28px;
   }
   .row button.selected {

@@ -52,6 +52,8 @@ export type Enquiry = {
 };
 export const pathFor = (s: string) => "/services/" + s + "/";
 export const articlePath = (s: string) => "/knowledge-centre/" + s + "/";
+export const instagram =
+  "https://www.instagram.com/mohan_raj_co?utm_source=qr&dmpr=bGsyeWkyZjl4dnV5";
 export const general =
   "Hello Mohanraj & Co., I came across your website and would like to discuss my business requirements. Could you please assist me?";
 export const chat = (phone: string, msg = general) =>

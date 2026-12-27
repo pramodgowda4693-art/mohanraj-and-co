@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { publicContent } from "../../lib/db";
-import { domain, display, phoneText } from "../../lib/model";
+import { domain, display, phoneText, instagram } from "../../lib/model";
 import { Header } from "../nav";
 import { Home, ServiceIndex, BusinessFinder } from "../home";
 import { Consult } from "../forms";
@@ -98,6 +98,7 @@ export default async function Page(props: Props) {
     url: domain,
     logo: domain + "/assets/brand/full.webp",
     telephone: "+91" + c.phone,
+    sameAs: [instagram],
     areaServed: "India",
     address: {
       "@type": "PostalAddress",

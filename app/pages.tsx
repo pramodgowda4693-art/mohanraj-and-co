@@ -5,13 +5,14 @@ import {
   pathFor,
   dsc,
   company,
-  gst,
   articlePath,
   chat,
   phoneText,
+  instagram,
 } from "../lib/model";
 import { sources } from "../lib/services";
-import { Photo, Go, Whats, Questions, List, label } from "./ui";
+import { Phone, MapPin } from "lucide-react";
+import { Photo, Go, Whats, Questions, List, IG, WA } from "./ui";
 import { Preferences } from "./nav";
 import { Sharing } from "./library";
 import { Finder, Consult } from "./forms";
@@ -28,6 +29,68 @@ export function time(e: Entry) {
         .split(/\s+/).length / 190,
     ),
   );
+}
+function inlineBold(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={idx}>{part.slice(2, -2)}</strong>
+    ) : (
+      part
+    ),
+  );
+}
+function RichBody({ text }: { text: string }) {
+  const blocks = text
+    .split(/\n\n+/)
+    .map((b) => b.trim())
+    .filter(Boolean);
+  return (
+    <>
+      {blocks.map((block, idx) => {
+        const lines = block
+          .split("\n")
+          .map((l) => l.trim())
+          .filter(Boolean);
+        if (lines.length && lines.every((l) => l.startsWith("- "))) {
+          return (
+            <List
+              key={idx}
+              items={lines.map((l) => l.slice(2).trim())}
+            />
+          );
+        }
+        if (block.startsWith("### ")) {
+          return <h3 key={idx}>{block.slice(4)}</h3>;
+        }
+        if (block.startsWith("**") && block.endsWith("**") && !block.slice(2, -2).includes("**")) {
+          return (
+            <p key={idx} className="commitmentLine">
+              <strong>{block.slice(2, -2)}</strong>
+            </p>
+          );
+        }
+        return <p key={idx}>{inlineBold(block)}</p>;
+      })}
+    </>
+  );
+}
+function sectionAnchor(heading: string): string | undefined {
+  const h = heading.toLowerCase();
+  if (h.includes("private limited")) return "private-limited-company";
+  if (h.includes("one person company") || h.includes("opc"))
+    return "one-person-company";
+  if (h.includes("limited liability partnership") || h.includes("what is an llp"))
+    return "llp";
+  if (h.includes("partnership firm")) return "partnership-firm";
+  if (h.includes("sole proprietorship")) return "sole-proprietorship";
+  if (h.includes("startup india") || h.includes("start up india"))
+    return "startup-india";
+  if (h.includes("fssai licence renewal")) return "fssai-renewal";
+  if (h.includes("fssai licence modification")) return "fssai-modification";
+  if (h.includes("trademark objection")) return "trademark-objection";
+  if (h.includes("trade licence renewal")) return "bbmp-renewal";
+  return undefined;
 }
 function Comparison() {
   return (
@@ -145,19 +208,33 @@ export function Detail({
             )}
           </aside>
           <div className="prose">
-            {e.sections.map(([h, p], i) => (
-              <section key={h} id={"section-" + (i + 1)}>
-                <h2>{h}</h2>
-                <p>{p}</p>
-                {topic === company && !article && i === 2 && <Comparison />}
-              </section>
-            ))}
+            {e.sections.map(([h, p], i) => {
+              const anchor = sectionAnchor(h);
+              return (
+                <section
+                  key={h}
+                  id={"section-" + (i + 1)}
+                >
+                  {anchor && <div id={anchor} className="anchorTarget" />}
+                  <h2>{h}</h2>
+                  <RichBody text={p} />
+                  {topic === company && !article && i === 5 && <Comparison />}
+                </section>
+              );
+            })}
             <div className="tint inset" id="prepare">
               <h3>Preparation checklist</h3>
               <List items={e.check} />
             </div>
-            <h2 id="questions">Common questions</h2>
-            <Questions items={e.faq} />
+            <div className="faqSectionBox" id="questions">
+              <div className="eyebrow">FAQs</div>
+              <h2>
+                {topic === company && !article
+                  ? "Frequently Asked Questions"
+                  : "Common questions"}
+              </h2>
+              <Questions items={e.faq} />
+            </div>
             {sources[topic] && (
               <>
                 <h3>Official references</h3>
@@ -219,12 +296,16 @@ export function About({ site }: { site: Site }) {
         <div>
           <div className="eyebrow">About Mohanraj &amp; Co.</div>
           <h1>
-            The people behind your <em>business paperwork.</em>
+            Professional Guidance. <em>Trusted Relationships.</em>
           </h1>
           <p>
-            Based in Hebbal Kempapura, Bengaluru, we help individuals,
-            entrepreneurs and businesses across India with digital signatures,
-            registration, taxation and compliance.
+            Mohanraj &amp; Co is a professional firm focused on audit support,
+            taxation, accounting and business compliance services.
+          </p>
+          <p>
+            We work with businesses, entrepreneurs and individuals to simplify
+            financial responsibilities and navigate regulatory requirements
+            with confidence.
           </p>
           <Go to="/services/">Our services</Go>
         </div>
@@ -236,31 +317,121 @@ export function About({ site }: { site: Site }) {
       </section>
       <section className="tint">
         <div className="wrap space">
-          <div className="eyebrow">Our approach</div>
+          <div className="aboutIntro">
+            <div>
+              <div className="eyebrow">Who We Are</div>
+              <h2>
+                Service beyond <em>formalities.</em>
+              </h2>
+            </div>
+            <div className="prose">
+              <p>
+                Mohanraj &amp; Co is a professional firm focused on audit
+                support, taxation, accounting and business compliance services.
+              </p>
+              <p>
+                We work with businesses, entrepreneurs and individuals to
+                simplify financial responsibilities and navigate regulatory
+                requirements with confidence.
+              </p>
+              <p>
+                We believe that professional service goes beyond completing
+                formalities. It requires understanding client needs, maintaining
+                accuracy, providing practical guidance and building
+                relationships based on trust.
+              </p>
+              <p>
+                Our approach is guided by integrity, attention to detail and a
+                commitment to delivering dependable professional assistance.
+              </p>
+            </div>
+          </div>
+          <div className="missionVision">
+            <div className="mvCard">
+              <div className="eyebrow">Our Mission</div>
+              <p>
+                To provide reliable and organised professional services that
+                simplify financial and regulatory responsibilities while helping
+                businesses and individuals make informed decisions.
+              </p>
+            </div>
+            <div className="mvCard darkCard">
+              <div className="eyebrow">Our Vision</div>
+              <p>
+                To build Mohanraj &amp; Co into a trusted professional services
+                firm recognised for integrity, service quality, transparency and
+                long-term client relationships.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section className="wrap space">
+        <div className="eyebrow">Our Core Values</div>
+        <h2>
+          What guides our <em>work.</em>
+        </h2>
+        <div className="valuesGrid">
           {[
             [
-              "Integrity.",
-              "We explain what the work includes, what it costs and which decisions rest with an authority. For a DSC application, that starts with identifying the licensed issuer.",
-              "token",
+              "Integrity",
+              "We believe in honesty, transparency and responsible professional conduct.",
             ],
             [
-              "Insight.",
-              "We start with the decision behind the form. A founder comparing structures needs to talk about ownership and investment before choosing a name.",
-              "office",
+              "Accuracy",
+              "We emphasise attention to detail, proper documentation and reliable processes.",
             ],
             [
-              "Excellence.",
-              "We organise the details that matter after submission too. Keep the acknowledgement, check the issued record and identify the next review date.",
-              "tax",
+              "Commitment",
+              "We value our clients’ time and strive to provide dependable assistance.",
             ],
-          ].map(([h, p, img], i) => (
-            <div className="value" key={h}>
-              <small>{label(i)}</small>
-              <h2>{h}</h2>
+            [
+              "Confidentiality",
+              "We handle client information and documents with care and responsibility.",
+            ],
+            [
+              "Professional Excellence",
+              "We continuously strive to improve our knowledge, processes and service standards.",
+            ],
+          ].map(([h, p], i) => (
+            <div className="coreValueCard" key={h}>
+              <small>{String(i + 1).padStart(2, "0")}</small>
+              <h3>{h}</h3>
               <p>{p}</p>
-              <Photo src={img} />
             </div>
           ))}
+        </div>
+      </section>
+      <section className="tint">
+        <div className="wrap space split aboutApproach">
+          <div>
+            <div className="eyebrow">Our Professional Approach</div>
+            <h2>
+              Structured for your <em>requirements.</em>
+            </h2>
+            <p>
+              Every client has different requirements. We take a structured
+              approach to understanding those requirements and providing suitable
+              assistance.
+            </p>
+            <p>
+              Our focus is on clear communication, organised documentation,
+              timely follow-up and practical solutions.
+            </p>
+          </div>
+          <div className="whyBox">
+            <div className="eyebrow">Why Mohanraj &amp; Co?</div>
+            <List
+              items={[
+                "Client-focused professional assistance.",
+                "Clear and practical guidance.",
+                "Organised documentation and processes.",
+                "Responsive communication.",
+                "Responsible handling of client information.",
+                "Continued support for business compliance requirements.",
+              ]}
+            />
+          </div>
         </div>
       </section>
       {c.founder && c.photo && c.profile && (
@@ -276,12 +447,21 @@ export function About({ site }: { site: Site }) {
       <Steps />
       <div className="dark">
         <div className="wrap space split">
-          <h2>Confidentiality starts with the first call.</h2>
+          <div>
+            <div className="eyebrow">Our Commitment</div>
+            <h2>Trust earned through consistent service.</h2>
+          </div>
           <div>
             <p>
-              Tell us the type of work and any practical constraints. Keep
-              documents and credentials private. If evidence is needed later,
-              agree on the purpose and appropriate channel first.
+              We believe that trust is earned through consistent service,
+              professional responsibility and transparent communication.
+            </p>
+            <p>
+              At Mohanraj &amp; Co, we aim to be a dependable partner in your
+              business journey.
+            </p>
+            <p className="commitmentSign">
+              <strong>MOHANRAJ &amp; CO</strong>
             </p>
             <Go to="/contact/">Discuss your requirements</Go>
           </div>
@@ -383,22 +563,31 @@ export function Footer({ site }: { site: Site }) {
     <footer className="dark">
       <div className="wrap">
         <div className="foot">
-          <a href="/">
-            <img
-              alt="Mohanraj & Co. — Integrity. Insight. Excellence."
-              width="210"
-              height="143"
-              src="/assets/brand/full.webp"
-            />
-          </a>
-          <div>
+          <div className="footBrand">
+            <a href="/" className="footLogo">
+              <img
+                alt="Mohanraj & Co. — Integrity. Insight. Excellence."
+                width="200"
+                height="136"
+                src="/assets/brand/full.webp"
+              />
+            </a>
+            <div className="footTag">
+              Audit <b>•</b> Taxation <b>•</b> Compliance <b>•</b> Advisory
+            </div>
+            <p className="footBlurb">
+              Dependable professional guidance for businesses, entrepreneurs and
+              individuals across India.
+            </p>
+          </div>
+          <div className="footCol">
             <strong>Explore</strong>
             <a href="/about/">About Us</a>
             <a href="/services/">Services</a>
             <a href="/knowledge-centre/">Knowledge Centre</a>
             <a href="/contact/">Contact</a>
           </div>
-          <div>
+          <div className="footCol">
             <strong>Services</strong>
             {site.services.slice(0, 4).map((s) => (
               <a key={s.slug} href={pathFor(s.slug)}>
@@ -406,18 +595,41 @@ export function Footer({ site }: { site: Site }) {
               </a>
             ))}
           </div>
-          <div>
+          <div className="footCol footContact">
             <strong>Get in touch</strong>
-            <p>{c.location}</p>
-            <a href={"tel:+91" + c.phone}>{phoneText(c.phone)}</a>
-            <a href={chat(c.phone)}>WhatsApp</a>
+            <div className="footInfo">
+              <MapPin aria-hidden />
+              <span>{c.location}</span>
+            </div>
+            <a href={"tel:+91" + c.phone}>
+              <Phone aria-hidden />
+              <span>{phoneText(c.phone)}</span>
+            </a>
+            <a href={chat(c.phone)} target="_blank" rel="noopener noreferrer">
+              <WA />
+              <span>WhatsApp</span>
+            </a>
+            <a
+              href={instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="footSocial"
+            >
+              <IG />
+              <span>Instagram (@mohan_raj_co)</span>
+            </a>
           </div>
         </div>
         <div className="fine">
-          © Mohanraj &amp; Co.<a href="/privacy/">Privacy Policy</a>
-          <a href="/terms/">Terms of Use</a>
-          <a href="/disclaimer/">Professional Disclaimer</a>
-          <a href="/cookies/">Cookie preferences</a>
+          <span className="fineCopy">
+            © 2026 Mohanraj &amp; Co. All rights reserved.
+          </span>
+          <div className="fineLinks">
+            <a href="/privacy/">Privacy Policy</a>
+            <a href="/terms/">Terms of Use</a>
+            <a href="/disclaimer/">Professional Disclaimer</a>
+            <a href="/cookies/">Cookie preferences</a>
+          </div>
         </div>
       </div>
     </footer>

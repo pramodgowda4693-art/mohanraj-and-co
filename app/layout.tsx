@@ -4,11 +4,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en-IN">
       <head>
         <link rel="icon" href="/icon.png" />
-        {[
-          "manrope-normal",
-          "cormorant-garamond-normal",
-          "cormorant-garamond-italic",
-        ].map((f) => (
+        {["manrope-normal", "lora-normal"].map((f) => (
           <link
             key={f}
             rel="preload"

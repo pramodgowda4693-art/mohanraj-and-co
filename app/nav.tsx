@@ -1,6 +1,14 @@
 "use client";
 import { useRef, useEffect, useState } from "react";
-import { Menu, X, Phone, ChevronDown, Mail, ArrowUpRight } from "lucide-react";
+import {
+  Menu,
+  X,
+  Phone,
+  ChevronDown,
+  ChevronRight,
+  Mail,
+  ArrowUpRight,
+} from "lucide-react";
 import {
   type Option,
   chat,
@@ -60,48 +68,79 @@ export function Header({
   active?: Option;
 }) {
   const [open, set] = useState(false),
+    [activeGroup, setActiveGroup] = useState(0),
     drawer = useRef<HTMLDialogElement>(null),
     toggle = useRef<HTMLButtonElement>(null),
     area = useRef<HTMLDivElement>(null);
   const groups: [string, string[][]][] = [
     [
-      "Digital signatures",
+      "Company Registration",
       [
-        "New DSC Application",
-        "DSC Renewal",
-        "Individual DSC",
-        "Organisation DSC",
-        "DSC for Tenders",
-      ].map((title, i) => [
-        title,
-        dsc,
-        ["#section-6", "#section-7", "#section-2", "#section-2", "#section-5"][
-          i
-        ],
-      ]),
-    ],
-    [
-      "Business registration",
-      [
-        ["Company Registration", company],
-        ["Business Structure Guidance", company, "#comparison"],
+        ["Private Limited Company", company, "#private-limited-company"],
+        ["LLP Registration", company, "#llp"],
+        ["One Person Company (OPC)", company, "#one-person-company"],
+        ["Partnership Firm", company, "#partnership-firm"],
+        ["Sole Proprietorship", company, "#sole-proprietorship"],
+        ["Startup India (DPIIT Recognition)", company, "#startup-india"],
+        ["Compare Business Structures", company, "#comparison"],
       ],
     ],
     [
-      "Taxation",
+      "Digital Signatures",
       [
-        ["GST Registration", gst],
-        ["GST Filing", gst, "#section-3"],
+        ["New DSC Application", dsc, "#section-6"],
+        ["DSC Renewal", dsc, "#section-7"],
+        ["Individual DSC", dsc, "#section-2"],
+        ["Organisation DSC", dsc, "#section-2"],
+        ["DSC for Tenders", dsc, "#section-5"],
+        ["Find Your DSC Requirements", dsc, "#finder"],
+      ],
+    ],
+    [
+      "GST & Tax Services",
+      [
+        ["GST Registration", gst, "#section-2"],
+        ["GST Return Filing", gst, "#section-3"],
+        ["Input Tax Credit & Reconciliation", gst, "#section-4"],
         ["Income Tax Filing", "income-tax-filing"],
       ],
     ],
     [
-      "Licences & compliance",
-      options
-        .filter(
-          (o) => ![dsc, company, gst, "income-tax-filing"].includes(o.slug),
-        )
-        .map((o) => [o.title, o.slug]),
+      "Trademark & IP",
+      [
+        ["Trademark Registration & Brand Protection", "trademark-registration"],
+        [
+          "Trademark Objection, Opposition & Notice",
+          "trademark-registration",
+          "#trademark-objection",
+        ],
+      ],
+    ],
+    [
+      "Licences & Compliance",
+      [
+        ["FSSAI Registration & Food Licensing", "fssai-registration"],
+        [
+          "FSSAI Licence Renewal & Compliance",
+          "fssai-registration",
+          "#fssai-renewal",
+        ],
+        [
+          "FSSAI Licence Modification",
+          "fssai-registration",
+          "#fssai-modification",
+        ],
+        [
+          "Shops & Establishment Registration",
+          "shops-and-establishments",
+        ],
+        ["BBMP Trade Licence Registration", "bengaluru-trade-licence"],
+        [
+          "BBMP Trade Licence Renewal",
+          "bengaluru-trade-licence",
+          "#bbmp-renewal",
+        ],
+      ],
     ],
   ];
   const nav = [
@@ -204,6 +243,62 @@ export function Header({
       );
     });
   }
+  function renderCascade() {
+    const visibleGroups = groups
+      .map(([name, rows]) => ({
+        name,
+        list: rows.filter(([, s]) => options.some((o) => o.slug === s)),
+      }))
+      .filter((g) => g.list.length > 0);
+    const currentIdx = Math.min(activeGroup, Math.max(0, visibleGroups.length - 1));
+    const currentGroup = visibleGroups[currentIdx];
+    return (
+      <div className="mega cascade" role="menu">
+        <div className="cascadeInner">
+          <div className="cascadeCols">
+            <ul className="cascadeParents">
+              {visibleGroups.map((g, i) => (
+                <li key={g.name}>
+                  <button
+                    type="button"
+                    className={i === currentIdx ? "active" : ""}
+                    aria-expanded={i === currentIdx}
+                    onMouseEnter={() => setActiveGroup(i)}
+                    onFocus={() => setActiveGroup(i)}
+                    onClick={() => setActiveGroup(i)}
+                  >
+                    <span>{g.name}</span>
+                    <ChevronRight size={16} aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <div className="cascadeSub" role="menu" aria-label={currentGroup?.name}>
+              {currentGroup?.list.map(([title, s, h]) => (
+                <a
+                  href={pathFor(s) + (h || "")}
+                  key={title}
+                  role="menuitem"
+                >
+                  {title}
+                </a>
+              ))}
+            </div>
+          </div>
+          <div className="cascadeFoot">
+            <Go to="/services/" kind="textlink">
+              All services
+            </Go>
+            {options.some((o) => o.slug === dsc) && (
+              <Go to={pathFor(dsc) + "#finder"} kind="textlink">
+                Find your DSC requirements
+              </Go>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
   return (
     <>
       <a className="skip" href="#main">
@@ -226,29 +321,14 @@ export function Header({
                   <button
                     ref={toggle}
                     aria-expanded={open}
+                    aria-haspopup="menu"
                     className={path.startsWith(url) ? "current" : ""}
                     onClick={() => set(!open)}
                   >
                     {name}
                     <ChevronDown size={15} />
                   </button>
-                  {open && (
-                    <div className="mega">
-                      <div className="wrap">
-                        {links()}
-                        <div className="feature">
-                          <Go to="/services/" kind="textlink">
-                            All services
-                          </Go>
-                          {options.some((o) => o.slug === dsc) && (
-                            <Go to={pathFor(dsc) + "#finder"} kind="textlink">
-                              Find your DSC requirements
-                            </Go>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  )}
+                  {open && renderCascade()}
                 </div>
               ) : (
                 <a
@@ -292,12 +372,24 @@ export function Header({
             <X />
           </button>
         </div>
-        {nav.map(([n, u]) => (
-          <a key={n} href={u}>
-            {n}
-          </a>
-        ))}
-        {links(true)}
+        {nav.map(([n, u]) =>
+          n === "Services" ? (
+            <details key={n} className="drawerServices">
+              <summary>
+                {n}
+                <ChevronDown />
+              </summary>
+              <a href={u} className="drawerAllServices">
+                All Services
+              </a>
+              {links(true)}
+            </details>
+          ) : (
+            <a key={n} href={u}>
+              {n}
+            </a>
+          ),
+        )}
         <a href={"tel:+91" + phone}>
           <Phone />
           {phoneText(phone)}
