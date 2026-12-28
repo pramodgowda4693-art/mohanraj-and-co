@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect } from "react";
 import { articlePath, chat, domain } from "../lib/model";
-import { Go, Photo, WA } from "./ui";
+import { Go, WA } from "./ui";
 type Card = {
   slug: string;
   title: string;
@@ -52,7 +52,6 @@ export function Library({ cards }: { cards: Card[] }) {
       )}
       {results.map((c, i) => (
         <article key={c.slug} className={i ? "story" : "story lead"}>
-          {i === 0 && <Photo src={c.image} priority />}
           <div>
             <small>
               {!i && !q && !topic ? "Featured · " : ""}

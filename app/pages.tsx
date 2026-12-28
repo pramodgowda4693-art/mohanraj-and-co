@@ -12,7 +12,7 @@ import {
 } from "../lib/model";
 import { sources } from "../lib/services";
 import { Phone, MapPin } from "lucide-react";
-import { Photo, Go, Whats, Questions, List, IG, WA } from "./ui";
+import { Go, Whats, Questions, List, IG, WA } from "./ui";
 import { Preferences } from "./nav";
 import { Sharing } from "./library";
 import { Finder, Consult } from "./forms";
@@ -153,27 +153,24 @@ export function Detail({
   return (
     <>
       <article>
-        <section className="wrap split pageIntro">
-          <div>
-            <div className="eyebrow">
-              {article
-                ? "Guide · " + time(e) + " min read"
-                : "Online assistance · Bengaluru"}
-            </div>
-            <h1>{e.title}</h1>
-            <p>{e.description}</p>
-            {article ? (
-              <Sharing path={articlePath(e.slug)} phone={phone} />
-            ) : (
-              <div className="actions">
-                <Go to="#finder">
-                  {e.slug === dsc ? "Find your DSC" : "Get my checklist"}
-                </Go>
-                <Whats phone={phone} msg={e.wa} />
-              </div>
-            )}
+        <section className="wrap pageIntro">
+          <div className="eyebrow">
+            {article
+              ? "Guide · " + time(e) + " min read"
+              : "Online assistance · Bengaluru"}
           </div>
-          <Photo src={e.image} priority />
+          <h1>{e.title}</h1>
+          <p>{e.description}</p>
+          {article ? (
+            <Sharing path={articlePath(e.slug)} phone={phone} />
+          ) : (
+            <div className="actions">
+              <Go to="#finder">
+                {e.slug === dsc ? "Find your DSC" : "Get my checklist"}
+              </Go>
+              <Whats phone={phone} msg={e.wa} />
+            </div>
+          )}
         </section>
         {!article && (
           <div className="tint">
@@ -292,28 +289,21 @@ export function About({ site }: { site: Site }) {
   const c = site.config;
   return (
     <>
-      <section className="wrap split pageIntro">
-        <div>
-          <div className="eyebrow">About Mohanraj &amp; Co.</div>
-          <h1>
-            Professional Guidance. <em>Trusted Relationships.</em>
-          </h1>
-          <p>
-            Mohanraj &amp; Co is a professional firm focused on audit support,
-            taxation, accounting and business compliance services.
-          </p>
-          <p>
-            We work with businesses, entrepreneurs and individuals to simplify
-            financial responsibilities and navigate regulatory requirements
-            with confidence.
-          </p>
-          <Go to="/services/">Our services</Go>
-        </div>
-        <Photo
-          src="office"
-          alt="Illustrative meeting space in natural light"
-          priority
-        />
+      <section className="wrap pageIntro">
+        <div className="eyebrow">About Mohanraj &amp; Co.</div>
+        <h1>
+          Professional Guidance. <em>Trusted Relationships.</em>
+        </h1>
+        <p>
+          Mohanraj &amp; Co is a professional firm focused on audit support,
+          taxation, accounting and business compliance services.
+        </p>
+        <p>
+          We work with businesses, entrepreneurs and individuals to simplify
+          financial responsibilities and navigate regulatory requirements
+          with confidence.
+        </p>
+        <Go to="/services/">Our services</Go>
       </section>
       <section className="tint">
         <div className="wrap space">

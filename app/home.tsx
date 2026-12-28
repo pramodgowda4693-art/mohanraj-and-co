@@ -8,7 +8,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { type Site, pathFor, dsc, display, chat } from "../lib/model";
-import { Photo, Go, label, WA } from "./ui";
+import { Go, label, WA } from "./ui";
 import { Discover } from "./discover";
 import { Consult, Finder } from "./forms";
 export function ServiceIndex({
@@ -177,7 +177,7 @@ export function Home({ site }: { site: Site }) {
           {[
             {
               icon: <ShieldCheck aria-hidden />,
-              value: "20+",
+              value: "100+",
               label: "Happy Customers",
               sub: "Across India",
             },
@@ -189,7 +189,7 @@ export function Home({ site }: { site: Site }) {
             },
             {
               icon: <Users aria-hidden />,
-              value: "50+",
+              value: "100+",
               label: "Projects Completed",
               sub: "Successfully",
             },
@@ -214,14 +214,11 @@ export function Home({ site }: { site: Site }) {
       <ServiceIndex site={site} />
       {flag && (
         <section className="dark">
-          <div className="wrap split space">
-            <Photo src="token" alt="USB signing token on a leather desk pad" />
-            <div>
+          <div className="wrap space">
+            <div className="textChapter">
               <div className="eyebrow">Digital signatures</div>
               <h2>
-                Your digital signature.
-                <br />
-                <em>Your next business step.</em>
+                Your digital signature. <em>Your next business step.</em>
               </h2>
               <p>
                 Signing a company filing, submitting a bid or renewing an
@@ -249,22 +246,12 @@ export function Home({ site }: { site: Site }) {
               and business compliance services built on integrity, transparency
               and commitment.
             </p>
-            <a href="/about/" className="btn outline">
-              Know More About Us
-            </a>
           </div>
-          <img
-            src="/assets/office.webp"
-            alt="Illustrative workspace"
-            loading="lazy"
-          />
+          <a href="/about/" className="btn outline">
+            Know More About Us
+          </a>
         </div>
         <div className="exploreCard darkCard">
-          <img
-            src="/assets/token.webp"
-            alt="Illustrative digital signature token"
-            loading="lazy"
-          />
           <div>
             <h3>FAQs</h3>
             <p>
@@ -272,10 +259,10 @@ export function Home({ site }: { site: Site }) {
               registration, Startup India, DSC, GST, income tax, FSSAI,
               trademarks and licences.
             </p>
-            <a href="/faqs/" className="btn">
-              Explore FAQs
-            </a>
           </div>
+          <a href="/faqs/" className="btn">
+            Explore FAQs
+          </a>
         </div>
         <div className="exploreCard">
           <div>
@@ -284,15 +271,10 @@ export function Home({ site }: { site: Site }) {
               Our team is here to assist you with organised documentation and
               dependable compliance guidance.
             </p>
-            <a href="/contact/#enquire" className="btn outline">
-              Contact Us Today
-            </a>
           </div>
-          <img
-            src="/assets/tax.webp"
-            alt="Illustrative financial documents"
-            loading="lazy"
-          />
+          <a href="/contact/#enquire" className="btn outline">
+            Contact Us Today
+          </a>
         </div>
       </section>
       <Consult site={{ config: c, services: services.map(display) }} />

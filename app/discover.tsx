@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { ArrowUpRight, Plus, Minus } from "lucide-react";
 import { type Entry, pathFor } from "../lib/model";
-import { label, Photo, List, Whats, Go } from "./ui";
+import { label, List, Whats, Go } from "./ui";
 type Preview = Pick<
   Entry,
   "title" | "slug" | "wa" | "description" | "image" | "check"
@@ -18,8 +18,8 @@ export function Discover({
     [expanded, show] = useState(-1);
   function panel(s: Preview) {
     return (
-      <div className="preview" key={s.slug}>
-        <Photo src={s.image} />
+      <div className="preview previewCard" key={s.slug}>
+        <h3>{s.title}</h3>
         <p>{s.description}</p>
         <strong>What to prepare</strong>
         <List items={s.check.slice(0, 2)} />
