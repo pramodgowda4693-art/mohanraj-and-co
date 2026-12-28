@@ -556,7 +556,7 @@ export function Footer({ site }: { site: Site }) {
           <div className="footBrand">
             <a href="/" className="footLogo">
               <img
-                alt="Mohanraj & Co. — Integrity. Insight. Excellence."
+                alt="Mohanraj & Co. — Audit · Taxation · Compliance · Advisory"
                 width="200"
                 height="136"
                 src="/assets/brand/full.webp"

@@ -4,9 +4,9 @@ const base = "public/assets/",
   b = base + "brand/",
   logo = () => sharp(b + "original.png");
 for (let [name, left, top, width, height, res] of [
-  ["mr", 218, 251, 840, 486, 256],
-  ["name", 74, 763, 1120, 244, 420],
-  ["full", 60, 240, 1148, 780, 600],
+  ["mr", 213, 244, 855, 497, 256],
+  ["name", 68, 756, 1128, 264, 420],
+  ["full", 64, 240, 1136, 784, 600],
 ]) {
   await logo()
     .extract({ left, top, width, height })
