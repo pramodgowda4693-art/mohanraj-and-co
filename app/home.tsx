@@ -115,7 +115,7 @@ export function Home({ site }: { site: Site }) {
               src="/assets/hero1280.webp"
               srcSet="/assets/hero720.webp 720w, /assets/hero1280.webp 1280w"
               sizes="(max-width: 760px) 100vw, 53vw"
-              alt="Curved glass façade in warm evening light"
+              alt="Financial advisor reviewing taxation and financial reports with a fountain pen and calculator"
               fetchPriority="high"
               width="1280"
               height="1280"

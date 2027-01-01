@@ -614,7 +614,7 @@ details[open] a,
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 50% 61%;
+  object-position: 62% 58%;
   animation: unmask 0.7s both;
 }
 .architecture svg {
@@ -1007,7 +1007,7 @@ details[open] a,
     z-index: 0;
   }
   .architecture img {
-    object-position: 70% center;
+    object-position: 58% 62%;
   }
   .architecture picture {
     transition: transform 1s;
